@@ -3,7 +3,6 @@
 #include "drivers/javac_driver.hpp"
 #include "drivers/go_driver.hpp"
 #include "drivers/rustc_driver.hpp"
-#include "scorer.hpp"
 #include <memory>
 #include <chrono>
 #include <ctime>
@@ -16,10 +15,11 @@ namespace cb {
 namespace {
 
 std::string now_iso8601() {
-    auto t  = std::time(nullptr);
-    auto tm = *std::localtime(&t);
+    auto t = std::time(nullptr);
+    struct tm tm_buf{};
+    localtime_r(&t, &tm_buf);
     std::ostringstream ss;
-    ss << std::put_time(&tm, "%Y-%m-%dT%H:%M:%S");
+    ss << std::put_time(&tm_buf, "%Y-%m-%dT%H:%M:%S");
     return ss.str();
 }
 
