@@ -1,6 +1,7 @@
 #pragma once
 #include "benchmark.hpp"
 #include "metrics.hpp"
+#include <signal.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
