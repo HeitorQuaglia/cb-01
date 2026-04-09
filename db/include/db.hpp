@@ -2,7 +2,6 @@
 #include "benchmark.hpp"
 #include <string>
 #include <vector>
-#include <memory>
 
 struct sqlite3;
 

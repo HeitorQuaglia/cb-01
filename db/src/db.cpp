@@ -2,7 +2,6 @@
 #include <sqlite3.h>
 #include <nlohmann/json.hpp>
 #include <filesystem>
-#include <stdexcept>
 
 namespace fs = std::filesystem;
 using json   = nlohmann::json;
