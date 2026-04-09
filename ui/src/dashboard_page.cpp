@@ -123,15 +123,27 @@ void DashboardPage::on_export_btn(GtkButton*, gpointer data) {
     if (idx < 0 || idx >= static_cast<int>(self->runs_.size())) return;
 
     auto& run = self->runs_[idx];
+    json results_arr = json::array();
+    for (auto& r : run.results)
+        results_arr.push_back({{"compiler", r.compiler}, {"score_single", r.score_single},
+                                {"score_multi", r.score_multi}, {"work_units", r.work_units},
+                                {"wall_single", r.single.wall_time_sec},
+                                {"wall_multi", r.multi.wall_time_sec},
+                                {"peak_rss_mb", r.single.peak_rss_mb}});
     json j = {
         {"id",           run.id},
         {"timestamp",    run.timestamp},
         {"score_single", run.total_score_single},
-        {"score_multi",  run.total_score_multi}
+        {"score_multi",  run.total_score_multi},
+        {"results",      results_arr}
     };
     std::string path = std::string(g_get_home_dir()) + "/compilebench-run-" +
                        std::to_string(run.id) + ".json";
     std::ofstream f(path);
+    if (!f) {
+        g_warning("Failed to open export file: %s", path.c_str());
+        return;
+    }
     f << j.dump(2);
 
     // GtkMessageDialog is deprecated in GTK 4.10+. Use GtkAlertDialog (GTK 4.10+) if available.

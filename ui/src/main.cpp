@@ -4,11 +4,21 @@
 #include "db.hpp"
 
 static void activate(GtkApplication* app, gpointer) {
+    // Database and AppWindow are heap-allocated and freed when the window is destroyed.
     std::string db_path = std::string(g_get_user_data_dir()) + "/compilebench/history.db";
     auto* db = new cb::Database(db_path);
     db->open();
 
     auto* win = new ui::AppWindow(app, *db);
+    // Free C++ wrappers when the GTK window widget is destroyed (e.g. on window close).
+    struct Ptrs { ui::AppWindow* win; cb::Database* db; };
+    auto* ptrs = new Ptrs{win, db};
+    g_signal_connect(win->widget(), "destroy", G_CALLBACK(+[](GtkWidget*, gpointer data) {
+        auto* p = static_cast<Ptrs*>(data);
+        delete p->win;
+        delete p->db;
+        delete p;
+    }), ptrs);
     gtk_widget_set_visible(win->widget(), TRUE);
 }
 

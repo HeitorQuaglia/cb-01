@@ -12,6 +12,7 @@ class RunPage {
 public:
     RunPage(cb::BenchmarkRunner& runner,
             std::function<void(cb::BenchmarkResult)> on_complete);
+    ~RunPage();
     GtkWidget* widget() const { return root_; }
 
 private:
@@ -25,6 +26,7 @@ private:
     cb::BenchmarkRunner& runner_;
     std::function<void(cb::BenchmarkResult)> on_complete_;
     std::shared_ptr<bool> alive_{std::make_shared<bool>(true)};  // lifetime token for g_idle_add
+    int n_active_compilers_ = 0;  // count of selected compilers for per-compiler progress
 
     void on_start_cancel();
     void append_log(const std::string& msg);

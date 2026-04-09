@@ -2,6 +2,7 @@
 #include <glib.h>
 #include <sstream>
 #include <memory>
+#include <cmath>
 
 namespace ui {
 
@@ -85,6 +86,10 @@ RunPage::RunPage(cb::BenchmarkRunner& runner,
     gtk_box_append(GTK_BOX(root_), log_scroll);
 }
 
+RunPage::~RunPage() {
+    *alive_ = false;  // invalidate any queued g_idle_add callbacks before destruction
+}
+
 void RunPage::on_start_btn(GtkButton*, gpointer data) {
     auto* self = static_cast<RunPage*>(data);
     self->on_start_cancel();
@@ -111,6 +116,7 @@ void RunPage::on_start_cancel() {
     int complexity_val = static_cast<int>(gtk_range_get_value(GTK_RANGE(complexity_scale_)));
     cfg.complexity = static_cast<cb::Complexity>(complexity_val);
 
+    n_active_compilers_ = static_cast<int>(cfg.compilers.size());
     gtk_button_set_label(GTK_BUTTON(start_btn_), "Cancel");
 
     runner_.start(cfg,
@@ -144,9 +150,21 @@ void RunPage::on_start_cancel() {
 
 void RunPage::on_progress(cb::ProgressUpdate update) {
     if (!update.compiler.empty()) {
-        if (progress_bars_.count(update.compiler))
+        if (progress_bars_.count(update.compiler)) {
+            // Compute per-compiler fraction from overall progress (0..1 / n_compilers).
+            // Each compiler occupies a 1/N slice of the [0, 1] range.
+            double per_compiler = 0.0;
+            if (n_active_compilers_ > 0) {
+                double step = 1.0 / n_active_compilers_;
+                double within = std::fmod(update.progress, step);
+                // At slice boundaries fmod wraps to ~0; treat as 1.0 (compiler done).
+                per_compiler = (within < 1e-9 && update.progress > 0.5 * step)
+                               ? 1.0
+                               : std::min(within / step, 1.0);
+            }
             gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bars_[update.compiler]),
-                                          update.progress);
+                                          per_compiler);
+        }
         append_log("[" + update.compiler + "] " + update.message);
     }
 }

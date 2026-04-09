@@ -16,9 +16,9 @@ AppWindow::AppWindow(GtkApplication* app, cb::Database& db) : db_(db) {
     gtk_stack_switcher_set_stack(GTK_STACK_SWITCHER(switcher_), GTK_STACK(stack_));
 
     // Create pages
-    dashboard_  = new DashboardPage(db_);
-    results_page_ = new ResultsPage();
-    run_page_   = new RunPage(runner_, [this](cb::BenchmarkResult result) {
+    dashboard_    = std::make_unique<DashboardPage>(db_);
+    results_page_ = std::make_unique<ResultsPage>();
+    run_page_     = std::make_unique<RunPage>(runner_, [this](cb::BenchmarkResult result) {
         db_.save_run(result);
         dashboard_->refresh();
         results_page_->show_result(result);
@@ -35,5 +35,7 @@ AppWindow::AppWindow(GtkApplication* app, cb::Database& db) : db_(db) {
     gtk_widget_set_vexpand(stack_, TRUE);
     gtk_window_set_child(GTK_WINDOW(window_), vbox);
 }
+
+AppWindow::~AppWindow() = default;  // unique_ptr members destroy pages in reverse construction order
 
 }  // namespace ui

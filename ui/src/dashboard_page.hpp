@@ -21,11 +21,6 @@ private:
     cb::Database& db_;
     std::vector<cb::BenchmarkResult> runs_;
 
-    void build_column_view();
-    void build_chart();
-    void on_delete_clicked();
-    void on_export_clicked();
-
     static void draw_chart(GtkDrawingArea*, cairo_t*, int, int, gpointer);
     static void on_delete_btn(GtkButton*, gpointer);
     static void on_export_btn(GtkButton*, gpointer);
